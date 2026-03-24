@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>حرف من هنا و حرف من هناك - غرف أونلاين</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', 'Tahoma', sans-serif;
+            background: linear-gradient(135deg, #0a2f1a 0%, #0b3b2a 50%, #0a2a2a 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* خلفية متحركة */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255,215,0,0.3);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* شاشات */
+        .screen {
+            background: rgba(255, 250, 240, 0.98);
+            backdrop-filter: blur(10px);
+            border-radius: 55px;
+            padding: 35px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 2.3rem;
+            background: linear-gradient(135deg, #e67e22, #f39c12);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #27ae60;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        /* أزرار */
+        .btn {
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #27ae60, #1e8449);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        /* حقول الإدخال */
+        .input-group {
+            margin: 20px 0;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 20px;
+            border: 2px solid #ffe0b3;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-family: inherit;
+            text-align: center;
+            background: white;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: #e67e22;
+        }
+
+        /* قائمة الغرف */
+        .rooms-list {
+            margin: 20px 0;
+        }
+
+        .room-card {
+            background: #fff3e0;
+            border-radius: 50px;
+            padding: 15px 20px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border: 2px solid #e67e22;
+        }
+
+        .room-code {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #c75e00;
+            font-family: monospace;
+            letter-spacing: 2px;
+        }
+
+        /* شاشة اللعب */
+        .timer {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #e67e22;
+            margin: 15px 0;
+        }
+
+        .question-area {
+            background: linear-gradient(145deg, #ffefcf, #ffe2b5);
+            border-radius: 45px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: center;
+            border: 2px solid #f39c12;
+        }
+
+        .question-type {
+            display: inline-block;
+            background: #d35400;
+            color: white;
+            padding: 6px 20px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #7b3f00;
+            padding: 20px;
+            background: rgba(255,255,240,0.9);
+            border-radius: 40px;
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+
+        .answer-input {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .answer-input input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid #ffd699;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-family: inherit;
+            text-align: right;
+            background: white;
+            outline: none;
+        }
+
+        .players-scores {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .score-card {
+            background: #fff3e0;
+            border-radius: 50px;
+            padding: 8px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 2px solid #e67e22;
+        }
+
+        .score-name {
+            font-weight: bold;
+            color: #c75e00;
+        }
+
+        .score-value {
+            background: #e67e22;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-weight: bold;
+        }
+
+        .info-box {
+            background: #1e4a2e;
+            color: #ffde9e;
+            padding: 15px;
+            border-radius: 40px;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .room-header {
+            background: linear-gradient(135deg, #e67e22, #f39c12);
+            border-radius: 50px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .room-header span {
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        @media (max-width: 650px) {
+            .question-text {
+                font-size: 1rem;
+            }
+            .timer {
+                font-size: 1.8rem;
+            }
+            .btn {
+                padding: 10px 18px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div class="container">
+    <!-- شاشة البداية (اختيار إنشاء غرفة أو دخول) -->
+    <div id="homeScreen" class="screen">
+        <h1>🎲 حرف من هنا<br>و حرف من هناك</h1>
+        <div class="subtitle">🎭 لعبة جماعية أونلاين 🎭</div>
+        
+        <div style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin: 30px 0;">
+            <button id="createRoomBtn" class="btn btn-primary" style="padding: 15px 35px; font-size: 1.2rem;">🏠 إنشاء غرفة جديدة</button>
+            <button id="joinRoomBtn" class="btn btn-secondary" style="padding: 15px 35px; font-size: 1.2rem;">🔑 دخول إلى غرفة</button>
+        </div>
+        
+        <div id="joinRoomForm" class="hidden" style="margin-top: 20px;">
+            <div class="input-group">
+                <input type="text" id="roomCodeInput" placeholder="أدخل كود الغرفة" maxlength="6" style="text-align: center; font-size: 1.2rem;">
+            </div>
+            <div class="input-group">
+                <input type="text" id="playerNameJoin" placeholder="اسمك">
+            </div>
+            <button id="confirmJoinBtn" class="btn btn-primary" style="width: 100%;">دخول</button>
+        </div>
+        
+        <div id="roomsList" class="rooms-list hidden">
+            <h3>الغرف المتاحة:</h3>
+            <div id="roomsContainer"></div>
+        </div>
+    </div>
+
+    <!-- شاشة انتظار الغرفة -->
+    <div id="waitingScreen" class="screen hidden">
+        <div class="room-header">
+            <div>🔑 كود الغرفة:</div>
+            <span id="roomCodeDisplay">---</span>
+        </div>
+        
+        <h3 style="text-align: center;">👥 اللاعبون في الغرفة</h3>
+        <div id="waitingPlayers" class="players-scores" style="margin: 20px 0;"></div>
+        
+        <div id="startGameWaitingBtn" class="hidden">
+            <button id="startGameFromWaiting" class="btn btn-primary" style="width: 100%; padding: 15px;">🚀 بدء اللعبة 🚀</button>
+        </div>
+        
+        <div id="waitingMessage" class="info-box">
+            ⏳ انتظر حتى يبدأ صاحب الغرفة اللعبة...
+        </div>
+        
+        <button id="leaveWaitingBtn" class="btn btn-danger" style="width: 100%; margin-top: 15px;">🚪 مغادرة الغرفة</button>
+    </div>
+
+    <!-- شاشة اللعب -->
+    <div id="gameScreen" class="screen hidden">
+        <div class="flex-between">
+            <h2 style="color:#c75e00">🎯 حرف من هنا و حرف من هناك</h2>
+            <button id="leaveGameBtn" class="btn btn-danger">🚪 مغادرة</button>
+        </div>
+        
+        <div class="room-header" style="margin-top: 15px;">
+            <span>غرفة: <span id="gameRoomCode">---</span></span>
+        </div>
+        
+        <div class="timer" id="timerDisplay">01:00</div>
+        
+        <div class="question-area">
+            <div class="question-type" id="questionType">---</div>
+            <div class="question-text" id="questionText">---</div>
+            <div id="answerReveal" class="info-box hidden"></div>
+        </div>
+        
+        <div class="answer-input">
+            <input type="text" id="gameAnswerInput" placeholder="اكتب إجابتك هنا...">
+            <button id="submitGameAnswerBtn" class="btn btn-primary">✏️ إجابة</button>
+        </div>
+        
+        <div style="display: flex; gap: 12px; margin: 15px 0;">
+            <button id="surrenderBtn" class="btn btn-warning" style="flex:1;">🏳️ استسلام (إظهار الإجابة)</button>
+        </div>
+        
+        <div id="gameStatus" class="info-box">
+            ⏳ في انتظار الإجابات... أول من يجيب يحصل على النقطة!
+        </div>
+        
+        <h3>🏆 لوحة النقاط</h3>
+        <div id="gameScores" class="players-scores"></div>
+    </div>
+</div>
+
+<script>
+    // =====================================================
+    // نظام الغرف (محاكاة باستخدام localStorage للتجربة)
+    // =====================================================
+    
+    // قائمة الألغاز
+    const riddles = [
+        { word: "طبيب", type: "مهنة", clue: "أول حرف من هذه المهنة هو أول حرف من طائر جميل", answer: "طاووس" },
+        { word: "مهندس", type: "مهنة", clue: "أول حرف من هذه المهنة هو أول حرف من حيوان منقرض", answer: "ماموث" },
+        { word: "نجار", type: "مهنة", clue: "أول حرف من هذه المهنة هو أول حرف من حيوان مفترس", answer: "نمر" },
+        { word: "خباز", type: "مهنة", clue: "أول حرف من هذه المهنة هو أول حرف من حيوان أليف", answer: "خروف" },
+        { word: "فلاح", type: "مهنة", clue: "أول حرف من هذه المهنة هو أول حرف من حيوان ضخم", answer: "فيل" },
+        { word: "سائق", type: "مهنة", clue: "أول حرف من هذه المهنة هو أول حرف من حيوان بحري", answer: "سمكة" },
+        { word: "طيار", type: "مهنة", clue: "أول حرف من هذه المهنة هو أول حرف من طائر ملون", answer: "طاووس" },
+        { word: "قميص", type: "ملابس", clue: "أول حرف من هذه الملابس هو أول حرف من حيوان ذكي", answer: "قرد" },
+        { word: "حذاء", type: "ملابس", clue: "أول حرف من هذه الملابس هو أول حرف من حيوان يعمل في النقل", answer: "حمار" },
+        { word: "هاتف", type: "شيء", clue: "أول حرف من هذا الشيء هو أول حرف من طائر صغير", answer: "هدهد" },
+        { word: "قلم", type: "شيء", clue: "أول حرف من هذا الشيء هو أول حرف من حيوان يعيش في الغابة", answer: "قرد" },
+        { word: "كتاب", type: "شيء", clue: "أول حرف من هذا الشيء هو أول حرف من حيوان وفي", answer: "كلب" },
+        { word: "قهوة", type: "مشروب", clue: "أول حرف من هذا المشروب هو أول حرف من حيوان ذكي", answer: "قرد" },
+        { word: "موز", type: "فاكهة", clue: "أول حرف من هذه الفاكهة هو أول حرف من حيوان صغير", answer: "ماوس" },
+        { word: "تفاح", type: "فاكهة", clue: "أول حرف من هذه الفاكهة هو أول حرف من حيوان", answer: "تمساح" }
+    ];
+    
+    // متغيرات اللعبة
+    let currentRoom = null;
+    let currentPlayer = null;
+    let isHost = false;
+    let gameInterval = null;
+    let timeLeft = 60;
+    let currentRiddle = null;
+    let gameActive = true;
+    let answerRevealed = false;
+    let waitingForNext = false;
+    
+    // تخزين الغرف (محاكاة)
+    let rooms = JSON.parse(localStorage.getItem('gameRooms')) || {};
+    
+    function saveRooms() {
+        localStorage.setItem('gameRooms', JSON.stringify(rooms));
+    }
+    
+    function generateRoomCode() {
+        return Math.random().toString(36).substring(2, 8).toUpperCase();
+    }
+    
+    // عرض الشاشات
+    function showScreen(screenName) {
+        document.getElementById('homeScreen').classList.add('hidden');
+        document.getElementById('waitingScreen').classList.add('hidden');
+        document.getElementById('gameScreen').classList.add('hidden');
+        document.getElementById(screenName).classList.remove('hidden');
+    }
+    
+    // إنشاء غرفة
+    document.getElementById('createRoomBtn').addEventListener('click', () => {
+        const playerName = prompt("أدخل اسمك:", "لاعب");
+        if (!playerName) return;
+        
+        const roomCode = generateRoomCode();
+        rooms[roomCode] = {
+            code: roomCode,
+            host: playerName,
+            players: [{ name: playerName, score: 0 }],
+            gameStarted: false,
+            currentQuestion: null,
+            timeLeft: 60,
+            answered: false
+        };
+        saveRooms();
+        
+        currentRoom = roomCode;
+        currentPlayer = playerName;
+        isHost = true;
+        
+        updateWaitingRoom();
+        showScreen('waitingScreen');
+    });
+    
+    // دخول إلى غرفة
+    document.getElementById('joinRoomBtn').addEventListener('click', () => {
+        document.getElementById('joinRoomForm').classList.remove('hidden');
+        document.getElementById('roomsList').classList.add('hidden');
+    });
+    
+    document.getElementById('confirmJoinBtn').addEventListener('click', () => {
+        const roomCode = document.getElementById('roomCodeInput').value.toUpperCase();
+        const playerName = document.getElementById('playerNameJoin').value.trim();
+        
+        if (!roomCode || !playerName) {
+            alert("الرجاء إدخال كود الغرفة واسمك");
+            return;
+        }
+        
+        if (!rooms[roomCode]) {
+            alert("الغرفة غير موجودة");
+            return;
+        }
+        
+        if (rooms[roomCode].gameStarted) {
+            alert("اللعبة بدأت بالفعل");
+            return;
+        }
+        
+        if (rooms[roomCode].players.some(p => p.name === playerName)) {
+            alert("هذا الاسم موجود بالفعل في الغرفة");
+            return;
+        }
+        
+        rooms[roomCode].players.push({ name: playerName, score: 0 });
+        saveRooms();
+        
+        currentRoom = roomCode;
+        currentPlayer = playerName;
+        isHost = false;
+        
+        updateWaitingRoom();
+        showScreen('waitingScreen');
+    });
+    
+    function updateWaitingRoom() {
+        const room = rooms[currentRoom];
+        if (!room) return;
+        
+        document.getElementById('roomCodeDisplay').textContent = room.code;
+        
+        const playersDiv = document.getElementById('waitingPlayers');
+        playersDiv.innerHTML = '';
+        room.players.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'score-card';
+            card.innerHTML = `<span class="score-name">${p.name}</span>`;
+            if (p.name === room.host) {
+                card.style.border = '3px solid #f39c12';
+                card.style.background = '#fff0e0';
+            }
+            playersDiv.appendChild(card);
+        });
+        
+        // زر بدء اللعبة يظهر فقط للمضيف
+        if (isHost && room.players.length >= 2) {
+            document.getElementById('startGameWaitingBtn').classList.remove('hidden');
+            document.getElementById('waitingMessage').classList.add('hidden');
+        } else {
+            document.getElementById('startGameWaitingBtn').classList.add('hidden');
+            if (isHost) {
+                document.getElementById('waitingMessage').innerHTML = '⚠️ يحتاج اللعبة إلى لاعبين على الأقل لبدء اللعبة ⚠️';
+                document.getElementById('waitingMessage').classList.remove('hidden');
+            } else {
+                document.getElementById('waitingMessage').innerHTML = '⏳ انتظر حتى يبدأ صاحب الغرفة اللعبة...';
+                document.getElementById('waitingMessage').classList.remove('hidden');
+            }
+        }
+    }
+    
+    // بدء اللعبة من المضيف
+    document.getElementById('startGameFromWaiting').addEventListener('click', () => {
+        if (!isHost) return;
+        const room = rooms[currentRoom];
+        if (!room || room.players.length < 2) return;
+        
+        room.gameStarted = true;
+        room.currentQuestion = null;
+        saveRooms();
+        
+        startGame();
+    });
+    
+    function startGame() {
+        showScreen('gameScreen');
+        document.getElementById('gameRoomCode').textContent = currentRoom;
+        nextQuestion();
+    }
+    
+    function nextQuestion() {
+        const room = rooms[currentRoom];
+        if (!room) return;
+        
+        // اختيار لغز عشوائي
+        const randomIndex = Math.floor(Math.random() * riddles.length);
+        currentRiddle = { ...riddles[randomIndex] };
+        room.currentQuestion = currentRiddle;
+        room.answered = false;
+        room.answerRevealed = false;
+        saveRooms();
+        
+        // عرض السؤال
+        document.getElementById('questionType').textContent = `🏷️ ${currentRiddle.type}`;
+        document.getElementById('questionText').textContent = currentRiddle.clue;
+        document.getElementById('answerReveal').classList.add('hidden');
+        document.getElementById('gameAnswerInput').value = "";
+        document.getElementById('gameAnswerInput').disabled = false;
+        document.getElementById('submitGameAnswerBtn').disabled = false;
+        
+        // إعادة تعيين المؤقت
+        if (gameInterval) clearInterval(gameInterval);
+        timeLeft = 60;
+        updateTimerDisplay();
+        gameActive = true;
+        answerRevealed = false;
+        waitingForNext = false;
+        
+        gameInterval = setInterval(() => {
+            if (!gameActive) return;
+            if (waitingForNext) return;
+            
+            timeLeft--;
+            updateTimerDisplay();
+            
+            if (timeLeft <= 0) {
+                clearInterval(gameInterval);
+                // الوقت انتهى - إظهار الإجابة
+                showAnswerAndNext();
+            }
+        }, 1000);
+        
+        updateScores();
+        document.getElementById('gameStatus').innerHTML = '⏳ في انتظار الإجابات... أول من يجيب يحصل على النقطة!';
+        document.getElementById('gameStatus').className = 'info-box';
+    }
+    
+    function updateTimerDisplay() {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        document.getElementById('timerDisplay').textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        if (timeLeft <= 10) {
+            document.getElementById('timerDisplay').style.color = '#e74c3c';
+        } else {
+            document.getElementById('timerDisplay').style.color = '#e67e22';
+        }
+    }
+    
+    // تقديم إجابة
+    document.getElementById('submitGameAnswerBtn').addEventListener('click', () => {
+        const room = rooms[currentRoom];
+        if (!room || !gameActive || waitingForNext) return;
+        if (room.answered) {
+            document.getElementById('gameStatus').innerHTML = '⚠️ تمت الإجابة على هذا السؤال بالفعل ⚠️';
+            return;
+        }
+        
+        const answer = document.getElementById('gameAnswerInput').value.trim();
+        if (answer === "") {
+            document.getElementById('gameStatus').innerHTML = '⚠️ الرجاء كتابة إجابة ⚠️';
+            return;
+        }
+        
+        if (answer === currentRiddle.answer) {
+            // إجابة صحيحة - أول من يجيب يحصل على النقطة
+            room.answered = true;
+            
+            // البحث عن اللاعب الذي أجاب
+            const player = room.players.find(p => p.name === currentPlayer);
+            if (player) {
+                player.score++;
+                saveRooms();
+                updateScores();
+            }
+            
+            clearInterval(gameInterval);
+            document.getElementById('gameStatus').innerHTML = `✅ ${currentPlayer} حصل على نقطة! الإجابة الصحيحة: "${currentRiddle.answer}" ✅`;
+            document.getElementById('gameStatus').className = 'info-box';
+            document.getElementById('gameAnswerInput').disabled = true;
+            document.getElementById('submitGameAnswerBtn').disabled = true;
+            
+            // الانتقال للسؤال التالي بعد 5 ثوانٍ
+            waitingForNext = true;
+            setTimeout(() => {
+                nextQuestion();
+            }, 5000);
+        } else {
+            document.getElementById('gameStatus').innerHTML = `❌ إجابة خاطئة! حاول مرة أخرى ❌`;
+            document.getElementById('gameAnswerInput').value = "";
+        }
+    });
+    
+    // استسلام - إظهار الإجابة للجميع
+    document.getElementById('surrenderBtn').addEventListener('click', () => {
+        if (!gameActive || waitingForNext) return;
+        
+        clearInterval(gameInterval);
+        showAnswerAndNext();
+    });
+    
+    function showAnswerAndNext() {
+        if (waitingForNext) return;
+        
+        document.getElementById('answerReveal').innerHTML = `🔑 الإجابة الصحيحة: <strong style="color:#f9a825; font-size:1.2rem;">${currentRiddle.answer}</strong> 🔑`;
+        document.getElementById('answerReveal').classList.remove('hidden');
+        document.getElementById('gameStatus').innerHTML = `⏰ انتهى الوقت! الإجابة: "${currentRiddle.answer}"`;
+        document.getElementById('gameAnswerInput').disabled = true;
+        document.getElementById('submitGameAnswerBtn').disabled = true;
+        
+        waitingForNext = true;
+        setTimeout(() => {
+            nextQuestion();
+        }, 5000);
+    }
+    
+    function updateScores() {
+        const room = rooms[currentRoom];
+        if (!room) return;
+        
+        const scoresDiv = document.getElementById('gameScores');
+        scoresDiv.innerHTML = '';
+        room.players.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'score-card';
+            if (p.name === currentPlayer) {
+                card.style.border = '3px solid #f39c12';
+                card.style.background = '#fff0e0';
+            }
+            card.innerHTML = `
+                <span class="score-name">${p.name}</span>
+                <span class="score-value">${p.score}</span>
+            `;
+            scoresDiv.appendChild(card);
+        });
+    }
+    
+    // مغادرة الغرفة
+    function leaveRoom() {
+        if (gameInterval) clearInterval(gameInterval);
+        
+        if (currentRoom && rooms[currentRoom]) {
+            const room = rooms[currentRoom];
+            room.players = room.players.filter(p => p.name !== currentPlayer);
+            
+            if (room.players.length === 0 || (isHost && room.players.length > 0)) {
+                // إذا كان المضيف يغادر أو لم يبق لاعبون
+                if (room.players.length > 0 && isHost) {
+                    // تعيين مضيف جديد
+                    room.host = room.players[0].name;
+                }
+            }
+            
+            if (room.players.length === 0) {
+                delete rooms[currentRoom];
+            }
+            saveRooms();
+        }
+        
+        currentRoom = null;
+        currentPlayer = null;
+        isHost = false;
+        showScreen('homeScreen');
+        location.reload(); // إعادة تحميل لتحديث القوائم
+    }
+    
+    document.getElementById('leaveWaitingBtn').addEventListener('click', leaveRoom);
+    document.getElementById('leaveGameBtn').addEventListener('click', leaveRoom);
+    
+    // جزيئات متحركة
+    function createParticles() {
+        const container = document.getElementById('particles');
+        for (let i = 0; i < 40; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            const size = Math.random() * 6 + 2;
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 20 + 's';
+            particle.style.animationDuration = Math.random() * 15 + 10 + 's';
+            container.appendChild(particle);
+        }
+    }
+    createParticles();
+    
+    // تحديث دوري للغرف
+    setInterval(() => {
+        if (currentRoom && rooms[currentRoom]) {
+            updateWaitingRoom();
+            if (rooms[currentRoom].gameStarted && document.getElementById('gameScreen').classList.contains('hidden') === false) {
+                updateScores();
+            }
+        }
+    }, 1000);
+</script>
+</body>
+</html>
